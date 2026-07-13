@@ -1,6 +1,8 @@
 'use strict';
 
-const CACHE_NAME = 'tikshov-guide-v2';
+const CACHE_NAME = 'tikshov-guide-v3';
+/* קבצי הליבה של האפליקציה - תמיד קודם רשת, כדי שעדכונים יגיעו מיד ולא יתקעו על גרסה ישנה מהמטמון */
+const APP_SHELL = ['/', '/index.html', '/styles.css', '/script.js', '/manifest.json'];
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -26,11 +28,31 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-/* עדיפות רשת עם fallback למטמון, ושמירת כל קובץ שנטען (כולל תמונות השלבים וגופן האייקונים מה-CDN) למטמון לשימוש בלי אינטרנט */
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
+  const url = new URL(request.url);
+  const isAppShell = request.mode === 'navigate' ||
+    (url.origin === self.location.origin && APP_SHELL.includes(url.pathname));
+
+  if (isAppShell) {
+    /* קבצי ליבה: רשת קודם, כדי שכל עדכון שדוחפים יגיע מיד; מטמון רק כשאין אינטרנט */
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  /* שאר הקבצים (תמונות, גופן אייקונים מה-CDN): מטמון קודם למהירות, עדכון ברקע */
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
