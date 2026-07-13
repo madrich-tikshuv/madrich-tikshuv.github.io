@@ -1,0 +1,27 @@
+{
+  "name": "מדריך תקשו״ב",
+  "short_name": "תקשו״ב",
+  "description": "מדריך בדיקת חיבורים והפעלה – תקשו״ב",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "he",
+  "dir": "rtl",
+  "background_color": "#0D0D0F",
+  "theme_color": "#0096D6",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
