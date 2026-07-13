@@ -439,14 +439,10 @@ if ('serviceWorker' in navigator) {
 }
 
 /* ══ כפתור "לא עובד" בתוך שלב ══
-   במקום לפתוח תיבת קשר קטנה בתוך השלב עצמו, מפנים את המשתמש למטה,
+   במקום לפתוח תיבת קשר קטנה בתוך השלב עצמו, מפנים את המשתמש ישירות למטה,
    לתיבת "פנה לתקשו״ב לטיפול" של הסעיף (ראו contactTikshov). */
 function showContactBox(id) {
-  const box = document.getElementById('contact-' + id);
-  if (box) {
-    box.hidden = false;
-    smoothScrollTo(box, 100);
-  }
+  contactTikshov();
 }
 
 /* ══ Lightbox ══ */
