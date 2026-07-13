@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tikshov-guide-v1';
+const CACHE_NAME = 'tikshov-guide-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -26,10 +26,10 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-/* עדיפות רשת עם fallback למטמון, ושמירת כל קובץ שנטען (כולל תמונות השלבים) למטמון לשימוש בלי אינטרנט */
+/* עדיפות רשת עם fallback למטמון, ושמירת כל קובץ שנטען (כולל תמונות השלבים וגופן האייקונים מה-CDN) למטמון לשימוש בלי אינטרנט */
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
 
   event.respondWith(
     caches.match(request).then((cached) => {
