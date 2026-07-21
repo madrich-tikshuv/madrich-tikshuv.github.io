@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - build-exe-2026-07-21
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -28,7 +31,6 @@ jobs:
         shell: pwsh
         run: |
           @'
-          import contextlib
           import functools
           import http.server
           import os
@@ -39,8 +41,6 @@ jobs:
           import time
           import webbrowser
           from pathlib import Path
-
-          APP_TITLE = "מדריך תקשו״ב"
 
           def resource_dir() -> Path:
               base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -72,12 +72,10 @@ jobs:
               port = free_port()
               handler = functools.partial(QuietHandler, directory=str(site))
               server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
-              thread = threading.Thread(target=server.serve_forever, daemon=True)
-              thread.start()
+              threading.Thread(target=server.serve_forever, daemon=True).start()
               url = f"http://127.0.0.1:{port}/index.html"
 
               edge = find_edge()
-              process = None
               try:
                   if edge:
                       profile = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "TikshuvGuide" / "EdgeProfile"
@@ -87,7 +85,6 @@ jobs:
                           f"--app={url}",
                           f"--user-data-dir={profile}",
                           "--no-first-run",
-                          "--disable-features=msEdgeSidebarV2",
                           "--start-maximized",
                       ])
                       process.wait()
@@ -119,8 +116,7 @@ jobs:
 
       - name: Build one-file EXE
         shell: pwsh
-        run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name "Madrich-Tikshuv" --icon app.ico --add-data ".;site" launcher.py
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name "Madrich-Tikshuv" --icon app.ico --add-data ".;site" launcher.py
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
